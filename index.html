@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[Nombre del estudio] — Estudio de diseño gráfico</title>
+<meta name="description" content="Estudio de diseño gráfico. Identidad de marca, diseño editorial y piezas digitales con criterio y acabado profesional.">
+<script>
+  document.documentElement.classList.add('js');
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('motion');
+  }
+</script>
+<style>
+  :root {
+    --paper: #F3EFE7;
+    --paper-2: #EAE4D8;
+    --ink: #161513;
+    --muted: #6B665C;
+    --line: #D6CFBF;
+    --accent: #C4502F;
+    --display: Georgia, "Times New Roman", serif;
+    --body: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --pad: clamp(20px, 5vw, 72px);
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+  body {
+    overflow-x: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .wrap { padding-inline: var(--pad); max-width: 1320px; margin-inline: auto; }
+  .eyebrow {
+    font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; letter-spacing: -0.01em; }
+  h2 { font-size: clamp(36px, 5vw, 64px); }
+
+  /* CARGA */
+  #loader {
+    position: fixed; inset: 0; z-index: 100;
+    background: var(--ink); color: var(--paper);
+    display: grid; place-items: center;
+    transition: opacity .8s var(--ease), visibility .8s;
+  }
+  #loader.done { opacity: 0; visibility: hidden; }
+  #loader .word { font-family: var(--display); font-size: clamp(28px, 5vw, 48px); text-align: center; }
+  #loader .bar { width: min(240px, 60vw); height: 1px; background: #3A3731; margin: 22px auto 0; overflow: hidden; }
+  #loader .bar i { display: block; height: 100%; width: 0; background: var(--accent); animation: load 1.1s var(--ease) forwards; }
+  @keyframes load { to { width: 100%; } }
+  html:not(.motion) #loader { display: none; }
+
+  /* BARRA DE PROGRESO DE SCROLL */
+  #progress {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 50;
+    background: var(--accent); transform-origin: 0 50%; transform: scaleX(0);
+  }
+
+  /* REVELAR AL HACER SCROLL */
+  html.motion .reveal {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity .9s var(--ease), transform .9s var(--ease);
+    transition-delay: var(--d, 0ms);
+  }
+  html.motion .reveal.in { opacity: 1; transform: none; }
+
+  /* ESCRITURA TIPO MÁQUINA */
+  html.motion [data-type], html.motion [data-hero] { visibility: hidden; }
+  .cursor {
+    display: inline-block; width: .07em; height: .85em;
+    background: var(--accent); margin-left: .05em; vertical-align: -.06em;
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* NAV */
+  header.top {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-block: 26px; border-bottom: 1px solid var(--line);
+  }
+  .logo { font-family: var(--display); font-size: 22px; text-decoration: none; }
+  nav ul { display: flex; gap: 32px; list-style: none; }
+  nav a { text-decoration: none; font-size: 15px; position: relative; }
+  nav a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px;
+    background: var(--accent); transform: scaleX(0); transform-origin: right;
+    transition: transform .4s var(--ease);
+  }
+  nav a:hover { color: var(--accent); }
+  nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .btn {
+    display: inline-block; background: var(--ink); color: var(--paper);
+    padding: 14px 24px; text-decoration: none; font-size: 15px; font-weight: 600;
+    transition: background .3s, transform .3s var(--ease);
+  }
+  .btn:hover { background: var(--accent); transform: translateY(-2px); }
+
+  /* HERO con fondo en movimiento */
+  .hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    padding-block: clamp(64px, 12vw, 160px) clamp(56px, 8vw, 110px);
+  }
+  .hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .dots {
+    position: absolute; inset: 0; opacity: .7;
+    background-image: radial-gradient(var(--line) 1.2px, transparent 1.6px);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(circle at 75% 40%, #000 0%, transparent 65%);
+            mask-image: radial-gradient(circle at 75% 40%, #000 0%, transparent 65%);
+  }
+  .rings {
+    position: absolute; right: -12%; top: 50%;
+    width: min(860px, 120vw); transform: translateY(-50%);
+    will-change: transform;
+  }
+  .rings .spin { transform-origin: 400px 400px; animation: spin 70s linear infinite; }
+  .rings .spin-rev { transform-origin: 400px 400px; animation: spin 40s linear infinite reverse; }
+  .rings .dash { stroke-dasharray: 8 16; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hero h1 { font-size: clamp(54px, 9.5vw, 148px); max-width: 13ch; min-height: 2.1em; }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero-foot {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 48px;
+    margin-top: clamp(40px, 6vw, 80px); align-items: end;
+  }
+  .hero-foot p { font-size: 20px; max-width: 42ch; }
+  .hero-actions { display: flex; gap: 24px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+  .link-arrow {
+    text-decoration: none; font-weight: 600;
+    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat;
+    padding-bottom: 2px; transition: background-size .5s var(--ease);
+  }
+  .link-arrow:hover { background-size: 100% 2px; }
+
+  /* TRABAJO */
+  section { padding-block: clamp(64px, 9vw, 120px); }
+  .work-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 48px; }
+  .work-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+  .work-item { grid-column: span 6; }
+  .work-item:nth-child(1) { grid-column: span 7; }
+  .work-item:nth-child(2) { grid-column: span 5; margin-top: 80px; }
+  .work-item:nth-child(3) { grid-column: span 5; }
+  .work-item:nth-child(4) { grid-column: span 7; margin-top: 80px; }
+  .art {
+    position: relative; overflow: hidden; background: var(--paper-2);
+    aspect-ratio: 4 / 3; border: 1px solid var(--line);
+  }
+  .work-item:nth-child(even) .art { aspect-ratio: 5 / 4; }
+  .art svg { width: 100%; height: 100%; display: block; transition: transform 1.2s var(--ease); }
+  .work-item:hover .art svg { transform: scale(1.05); }
+  .art .tag {
+    position: absolute; left: 12px; bottom: 12px; font-size: 12px;
+    background: var(--ink); color: var(--paper); padding: 4px 8px;
+  }
+  .float { animation: float 7s ease-in-out infinite; }
+  .float-2 { animation: float 9s ease-in-out infinite reverse; }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+  .slide { transform: translateX(-30px); opacity: 0; transition: transform .8s var(--ease), opacity .8s var(--ease); }
+  .work-item:hover .slide { transform: none; opacity: 1; }
+  .work-item h3 { font-size: 26px; margin-top: 18px; }
+  .work-item p { color: var(--muted); font-size: 15px; margin-top: 6px; }
+
+  /* SERVICIOS */
+  .services { background: var(--ink); color: var(--paper); }
+  .services .eyebrow { color: #A9A294; }
+  .services-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(40px, 6vw, 96px); margin-top: 48px; }
+  .services ol { list-style: none; border-top: 1px solid #3A3731; }
+  .services li {
+    display: grid; grid-template-columns: 56px 1fr; gap: 16px;
+    padding-block: 28px; border-bottom: 1px solid #3A3731;
+    transition: padding-left .5s var(--ease);
+  }
+  .services li:hover { padding-left: 14px; }
+  .services li span { font-family: var(--display); color: var(--accent); font-size: 20px; }
+  .services h3 { font-size: 30px; margin-bottom: 8px; }
+  .services li p { color: #B8B2A4; font-size: 16px; }
+
+  /* PROCESO */
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 56px; border-top: 2px solid var(--ink); }
+  .step { padding: 32px 32px 0 0; }
+  .step + .step { padding-left: 32px; border-left: 1px solid var(--line); }
+  .step .num { font-family: var(--display); font-size: 56px; color: var(--accent); line-height: 1; }
+  .step h3 { font-size: 26px; margin: 18px 0 10px; }
+  .step p { color: var(--muted); }
+
+  /* CONFIANZA */
+  .trust { background: var(--paper-2); }
+  .trust-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .trust blockquote { font-family: var(--display); font-size: clamp(26px, 3vw, 38px); line-height: 1.25; font-style: italic; }
+  .trust-list { list-style: none; }
+  .trust-list li { padding-block: 18px; border-bottom: 1px solid var(--line); }
+  .trust-list strong { display: block; font-weight: 600; margin-bottom: 4px; }
+  .trust-list span { color: var(--muted); font-size: 16px; }
+
+  /* CONTACTO */
+  .contact { padding-block: clamp(80px, 12vw, 160px); position: relative; overflow: hidden; }
+  .contact h2 { font-size: clamp(44px, 7vw, 104px); max-width: 14ch; }
+  .contact-row { display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap; margin-top: 48px; }
+  .contact-info { font-size: 18px; }
+  .contact-info a { text-decoration: none; border-bottom: 1px solid var(--line); transition: border-color .3s, color .3s; }
+  .contact-info a:hover { border-color: var(--accent); color: var(--accent); }
+  .contact-ring {
+    position: absolute; right: -180px; bottom: -220px; width: 520px; height: 520px;
+    border: 1px solid var(--line); border-radius: 50%; pointer-events: none;
+    animation: spin 90s linear infinite;
+  }
+  .contact-ring::after {
+    content: ""; position: absolute; inset: 60px; border-radius: 50%;
+    border: 1px dashed var(--accent); opacity: .5;
+  }
+
+  footer.foot {
+    border-top: 1px solid var(--line); padding-block: 28px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    font-size: 14px; color: var(--muted);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav ul { display: none; }
+    .hero-foot, .services-grid, .trust-grid { grid-template-columns: minmax(0, 1fr); }
+    .hero-actions { justify-content: flex-start; }
+    .work-item, .work-item:nth-child(n) { grid-column: span 12; margin-top: 0; }
+    .steps { grid-template-columns: minmax(0, 1fr); }
+    .hero h1 { font-size: clamp(44px, 13vw, 80px); }
+    header.top .btn { padding: 10px 14px; font-size: 14px; }
+    .step, .step + .step { padding: 28px 0; border-left: none; border-bottom: 1px solid var(--line); }
+    .rings { right: -40%; opacity: .6; }
+  }
+
+  /* MOVIMIENTO REDUCIDO */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal, [data-type], [data-hero] { opacity: 1 !important; transform: none !important; visibility: visible !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loader" aria-hidden="true">
+  <div>
+    <div class="word">[Nombre del estudio]</div>
+    <div class="bar"><i></i></div>
+  </div>
+</div>
+
+<div id="progress" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#inicio">[Nombre del estudio]</a>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="#trabajo">Trabajo</a></li>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#proceso">Proceso</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+    <a class="btn" href="#contacto">Hablemos</a>
+  </header>
+</div>
+
+<main>
+  <div class="wrap hero" id="inicio">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="dots"></div>
+      <svg class="rings" viewBox="0 0 800 800" fill="none">
+        <g class="spin">
+          <circle cx="400" cy="400" r="130" stroke="#D6CFBF" stroke-width="1"/>
+          <circle cx="400" cy="400" r="230" stroke="#D6CFBF" stroke-width="1"/>
+          <circle cx="400" cy="400" r="330" stroke="#D6CFBF" stroke-width="1"/>
+          <circle cx="400" cy="400" r="380" stroke="#C4502F" stroke-width="1.2" class="dash"/>
+        </g>
+        <g class="spin-rev">
+          <rect x="360" y="60" width="80" height="80" stroke="#161513" stroke-width="1" transform="rotate(12 400 100)"/>
+          <circle cx="400" cy="740" r="10" fill="#C4502F"/>
+        </g>
+      </svg>
+    </div>
+
+    <p class="eyebrow reveal">Estudio de diseño gráfico · Un año creando marcas</p>
+    <h1 data-hero style="margin-top:28px" aria-label="Diseño que hace que tu marca se note y se recuerde.">Diseño que hace que tu marca <em>se note</em> y se recuerde.</h1>
+    <div class="hero-foot reveal" style="--d:200ms">
+      <p>Creamos identidades, piezas editoriales y material digital para empresas que quieren verse serias sin perder personalidad.</p>
+      <div class="hero-actions">
+        <a class="link-arrow" href="#trabajo">Ver trabajos</a>
+        <a class="btn" href="#contacto">Cuéntanos tu proyecto</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="trabajo" class="wrap" aria-labelledby="trabajo-title">
+    <div class="work-head">
+      <div class="reveal">
+        <p class="eyebrow">Trabajo seleccionado</p>
+        <h2 id="trabajo-title" data-type style="margin-top:12px">Proyectos recientes</h2>
+      </div>
+      <p class="reveal" style="--d:150ms;max-width:36ch;color:var(--muted)">Reemplaza estas ilustraciones y los textos con piezas reales de clientes que nos hayan dado permiso para mostrarlas.</p>
+    </div>
+    <div class="work-grid">
+      <article class="work-item reveal">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#EAE4D8"/>
+            <circle class="float" cx="200" cy="150" r="92" fill="#161513"/>
+            <path d="M292 58 A92 92 0 0 1 292 242 Z" fill="#C4502F"/>
+            <rect class="float-2" x="48" y="46" width="34" height="34" fill="none" stroke="#161513" stroke-width="2"/>
+          </svg>
+          <span class="tag">Ejemplo · reemplazar</span>
+        </div>
+        <h3>Identidad visual</h3>
+        <p>[Cliente] · Logotipo, paleta y manual de marca</p>
+      </article>
+      <article class="work-item reveal" style="--d:120ms">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#EAE4D8"/>
+            <rect x="92" y="54" width="216" height="192" fill="#F3EFE7" stroke="#161513" stroke-width="1.5"/>
+            <rect x="92" y="54" width="216" height="70" fill="#C4502F"/>
+            <g class="slide">
+              <line x1="116" y1="152" x2="284" y2="152" stroke="#161513" stroke-width="3"/>
+              <line x1="116" y1="172" x2="262" y2="172" stroke="#6B665C" stroke-width="2"/>
+              <line x1="116" y1="188" x2="276" y2="188" stroke="#6B665C" stroke-width="2"/>
+              <line x1="116" y1="204" x2="236" y2="204" stroke="#6B665C" stroke-width="2"/>
+            </g>
+          </svg>
+          <span class="tag">Ejemplo · reemplazar</span>
+        </div>
+        <h3>Diseño editorial</h3>
+        <p>[Cliente] · Catálogo impreso</p>
+      </article>
+      <article class="work-item reveal" style="--d:80ms">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#EAE4D8"/>
+            <rect class="float" x="150" y="40" width="100" height="220" rx="16" fill="#161513"/>
+            <rect x="162" y="64" width="76" height="172" rx="6" fill="#F3EFE7"/>
+            <circle cx="200" cy="130" r="26" fill="#C4502F"/>
+            <rect x="176" y="176" width="48" height="6" fill="#161513"/>
+            <rect x="186" y="192" width="28" height="6" fill="#6B665C"/>
+          </svg>
+          <span class="tag">Ejemplo · reemplazar</span>
+        </div>
+        <h3>Piezas digitales</h3>
+        <p>[Cliente] · Campaña para redes</p>
+      </article>
+      <article class="work-item reveal" style="--d:160ms">
+        <div class="art">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#EAE4D8"/>
+            <polygon class="float-2" points="200,70 290,118 290,224 200,272 110,224 110,118" fill="#161513"/>
+            <polygon points="200,70 290,118 200,166 110,118" fill="#C4502F"/>
+            <polygon points="200,166 290,118 290,224 200,272" fill="#2C2A26"/>
+            <line x1="200" y1="166" x2="200" y2="272" stroke="#EAE4D8" stroke-width="1.5"/>
+          </svg>
+          <span class="tag">Ejemplo · reemplazar</span>
+        </div>
+        <h3>Empaque</h3>
+        <p>[Cliente] · Diseño de empaque</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="servicios" class="services">
+    <div class="wrap">
+      <p class="eyebrow reveal">Servicios</p>
+      <div class="services-grid">
+        <h2 data-type>Lo que hacemos, bien hecho.</h2>
+        <ol>
+          <li class="reveal">
+            <span>01</span>
+            <div>
+              <h3>Identidad de marca</h3>
+              <p>Logotipo, color, tipografía y las reglas para usarlos sin que la marca se desordene con el tiempo.</p>
+            </div>
+          </li>
+          <li class="reveal" style="--d:120ms">
+            <span>02</span>
+            <div>
+              <h3>Diseño editorial</h3>
+              <p>Catálogos, informes, libros y revistas con jerarquía clara y una lectura cómoda.</p>
+            </div>
+          </li>
+          <li class="reveal" style="--d:240ms">
+            <span>03</span>
+            <div>
+              <h3>Material digital</h3>
+              <p>Piezas para redes, presentaciones y campañas que mantienen la coherencia con la marca.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="proceso" class="wrap" aria-labelledby="proceso-title">
+    <p class="eyebrow reveal">Proceso</p>
+    <h2 id="proceso-title" data-type style="margin-top:12px">Claro desde el primer día.</h2>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="num">1</div>
+        <h3>Entender</h3>
+        <p>Hablamos de tu negocio, tu público y lo que quieres lograr antes de dibujar nada.</p>
+      </div>
+      <div class="step reveal" style="--d:150ms">
+        <div class="num">2</div>
+        <h3>Proponer</h3>
+        <p>Te presentamos la propuesta con el porqué de cada decisión, no solo cómo se ve.</p>
+      </div>
+      <div class="step reveal" style="--d:300ms">
+        <div class="num">3</div>
+        <h3>Entregar</h3>
+        <p>Archivos finales en los formatos que necesitas, más una guía para usarlos.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="trust">
+  <div class="wrap trust-grid">
+    <blockquote class="reveal">
+      “[Testimonio real de un cliente aquí. No publicar sin permiso por escrito.]”
+      <footer style="font-family:var(--body);font-style:normal;font-size:15px;color:var(--muted);margin-top:20px">— [Nombre, cargo, empresa]</footer>
+    </blockquote>
+    <ul class="trust-list">
+      <li class="reveal"><strong>Un año de trayectoria</strong><span>Proyectos entregados con seguimiento directo de la persona que los diseña.</span></li>
+      <li class="reveal" style="--d:120ms"><strong>Procesos por escrito</strong><span>Alcance, tiempos y número de rondas de revisión acordados antes de empezar.</span></li>
+      <li class="reveal" style="--d:240ms"><strong>Archivos y derechos claros</strong><span>Recibes los archivos fuente y sabes exactamente qué se te entrega.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="contact" id="contacto">
+  <div class="contact-ring" aria-hidden="true"></div>
+  <div class="wrap" style="position:relative">
+    <p class="eyebrow reveal">Contacto</p>
+    <h2 data-type style="margin-top:16px">¿Tienes un proyecto en mente?</h2>
+    <div class="contact-row reveal" style="--d:200ms">
+      <div class="contact-info">
+        <p><a href="mailto:[correo@estudio.com]">[correo@estudio.com]</a></p>
+        <p style="margin-top:8px"><a href="tel:+57000000000">+57 [000 000 0000]</a></p>
+        <p style="margin-top:8px;color:var(--muted)">[Ciudad], Colombia</p>
+      </div>
+      <a class="btn" href="mailto:[correo@estudio.com]">Escribirnos</a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer class="foot">
+    <span>© 2026 [Nombre del estudio]. Todos los derechos reservados.</span>
+    <span>Bogotá, Colombia</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const reduce = !root.classList.contains('motion');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  // Escribe un elemento como máquina de escribir, respetando los <em> internos.
+  async function typeInto(el, speed) {
+    el.style.visibility = 'visible';
+    const src = el.cloneNode(true);
+    el.textContent = '';
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    el.appendChild(cursor);
+
+    // El cursor siempre queda al final del elemento raíz; cada carácter se agrega en su contenedor (p. ej. <em>).
+    const walk = async (node, target) => {
+      for (const child of Array.from(node.childNodes)) {
+        if (child.nodeType === Node.TEXT_NODE) {
+          for (const ch of child.textContent) {
+            target.appendChild(document.createTextNode(ch));
+            el.appendChild(cursor);
+            await wait(speed + Math.random() * speed * 0.6);
+          }
+        } else if (child.nodeType === Node.ELEMENT_NODE) {
+          const clone = child.cloneNode(false);
+          target.appendChild(clone);
+          await walk(child, clone);
+        }
+      }
+    };
+    try {
+      await walk(src, el);
+    } finally {
+      cursor.remove();
+      el.innerHTML = src.innerHTML; // deja el texto completo (con <em>) aunque algo falle
+    }
+  }
+
+  // Loader: se quita tras la animación y arranca el título del hero.
+  let started = false;
+  function startHero() {
+    if (started) return;
+    started = true;
+    document.getElementById('loader').classList.add('done');
+    const h1 = document.querySelector('[data-hero]');
+    if (!h1) return;
+    if (reduce) { h1.style.visibility = 'visible'; return; }
+    typeInto(h1, 34);
+  }
+  if (!reduce) {
+    window.addEventListener('load', () => setTimeout(startHero, 1200));
+    setTimeout(startHero, 4000);
+  } else {
+    document.getElementById('loader').remove();
+  }
+
+  // Revelar al hacer scroll y escribir títulos al entrar en pantalla.
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        el.classList.add('in');
+        if (el.hasAttribute('data-type') && !el.dataset.typed) {
+          el.dataset.typed = '1';
+          typeInto(el, 26);
+        }
+        io.unobserve(el);
+      });
+    }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal, [data-type]').forEach(el => io.observe(el));
+  } else {
+    document.querySelectorAll('[data-type]').forEach(el => el.style.visibility = 'visible');
+  }
+
+  // Barra de progreso y parallax suave de los anillos del hero.
+  const bar = document.getElementById('progress');
+  const rings = document.querySelector('.rings');
+  let ticking = false;
+  function onScroll() {
+    const max = root.scrollHeight - root.clientHeight;
+    bar.style.transform = `scaleX(${max > 0 ? root.scrollTop / max : 0})`;
+    if (rings && !reduce) {
+      rings.style.transform = `translateY(calc(-50% + ${Math.min(window.scrollY, 1200) * 0.18}px))`;
+    }
+    ticking = false;
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) { requestAnimationFrame(onScroll); ticking = true; }
+  }, { passive: true });
+  onScroll();
+})();
+</script>
+</body>
+</html>
